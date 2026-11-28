@@ -60,7 +60,8 @@ def blocks(spec: dict) -> list[dict]:
             "base": float(intro.get("seconds") or 3)}]
     for s in spec.get("scenes") or []:
         n = len(s.get("callouts") or [])
-        out.append({"kind": "scene", "text": (s.get("say") or "").strip() or default_scene_text(s),
+        nar = bool(s.get("narrator"))
+        out.append({"kind": "scene", "text": "" if nar else ((s.get("say") or "").strip() or default_scene_text(s)),
                     "problem": (s.get("problem") or "").strip(),
                     "base": float(s.get("seconds") or max(5, 2.6 + 1.2 * n))})
     out.append({"kind": "outro", "text": (outro.get("say") or "").strip() or _join([outro.get("title", ""), outro.get("cta", "")]),
@@ -156,7 +157,9 @@ def narrate(spec: dict, voice_key: str | None, music_key: str | None) -> tuple[d
                 parts: list[tuple[str, float]] = []
                 t = 0.0
                 # la copa (mujer) habla en intro, cierre y la frase corta de cada escena; el resto lo narra la voz elegida (hombre)
-                if voice.get("fal") and b["kind"] != "scene":
+                if b["kind"] == "intro":
+                    segs = [(b["text"], voice)]  # el inicio es el problema: lo dice la voz elegida, sin la copa
+                elif voice.get("fal") and b["kind"] != "scene":
                     segs = [(b["text"], copa_voice)]
                 else:
                     # escena: primero la voz elegida plantea el problema, luego la copa explica la solución

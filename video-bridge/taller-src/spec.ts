@@ -24,6 +24,8 @@ export interface Scene {
   problem?: string;
   /** Imagen del problema (bajo public/): se ve mientras la voz de hombre lo cuenta y luego pasa a la captura. */
   problemImage?: string;
+  /** Escena de problema: la narra solo la voz de hombre (sin mascota ni copa); `problem` es lo que dice. */
+  narrator?: boolean;
 }
 
 export interface Brand {

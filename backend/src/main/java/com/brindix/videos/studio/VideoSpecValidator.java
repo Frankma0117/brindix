@@ -132,6 +132,7 @@ public final class VideoSpecValidator {
             putSay(o, s, "escena " + n);
             String problem = text(s.path("problem"), 160, "El problema de la escena " + n, false);
             if (!problem.isEmpty()) o.put("problem", problem);
+            if (s.path("narrator").asBoolean(false)) o.put("narrator", true);
             if (!s.path("problemImage").asText("").isBlank()) o.put("problemImage", asset(s.path("problemImage"), "La imagen del problema de la escena " + n));
             putNum(o, "seconds", num(s.path("seconds"), 1.5, 15, "Los segundos de la escena " + n));
         }
@@ -165,6 +166,17 @@ public final class VideoSpecValidator {
         return o;
     }
 
+    private static ObjectNode problemScene(String n, String title, String text) {
+        ObjectNode o = MAPPER.createObjectNode();
+        o.put("image", "proyectos/brindix/problemas/p" + n + ".jpg");
+        o.put("title", title);
+        o.putArray("callouts");
+        o.putObject("mascot").put("pose", "none").put("side", "right");
+        o.put("problem", text);
+        o.put("narrator", true);
+        return o;
+    }
+
     /** Punto de partida de un video nuevo. */
     public static ObjectNode brindixTemplate() {
         ObjectNode t = MAPPER.createObjectNode();
@@ -174,63 +186,59 @@ public final class VideoSpecValidator {
         t.put("format", "9x16");
         t.put("guide", true);
         t.putObject("intro").put("title", "Brindix").put("sub", "El bar sin papel, sin gritos y sin cuentas perdidas")
-                .put("say", "Hola, soy la copa de Brindix. ¿Te pasa que los pedidos se pierden, que la cuenta de la mesa no cuadra, "
-                        + "o que al cerrar la caja nunca sabes cuánto ganaste de verdad? Te muestro, paso a paso, cómo se resuelve desde el celular.")
-                .put("seconds", 6);
+                .put("say", "¿Te pasa en tu bar? Los pedidos se pierden, la cuenta no cuadra y nunca sabes cuánto ganaste de verdad.")
+                .put("seconds", 5);
         ArrayNode s = t.putArray("scenes");
         // Capturas reales de la app demo (candela brava) tomadas en celular (390x844); viven en el taller:
         // proyectos/brindix/capturas/ (las genera video-bridge/taller-src/capturas-brindix.mjs).
         // Los (x, y) son % del recuadro del teléfono. Cada escena: un problema del bar y cómo lo resuelve la app.
-        s.add(scene(cap("cliente-carta"), "Problema: el cliente espera la carta", "Escanea el QR de la mesa y listo",
+        s.add(scene(cap("cliente-carta"), "La carta en el celular del cliente", "Sin descargar nada",
                 new int[][]{{50, 20}, {50, 37}, {50, 66}},
                 new String[]{"Promos del día en la portada", "Busca por nombre o categoría", "Recomendados de la casa"}, "wave", "right",
-                "Con Brindix el cliente escanea el código QR de su mesa y la carta se abre en su celular, sin descargar nada. "
+                "Así ve la carta el cliente en su celular, sin descargar nada. "
                         + "Arriba están las promociones del día. Debajo, un buscador por nombre o categoría. Y más abajo, los productos recomendados de la casa."));
-        s.add(scene(cap("cliente-carrito"), "Problema: pedidos que se pierden", "El cliente arma su pedido y lo envía",
+        s.add(scene(cap("cliente-carrito"), "Pedidos sin errores", "El cliente arma su pedido y lo envía",
                 new int[][]{{81, 38}, {82, 84}, {50, 91}},
                 new String[]{"Ajusta cantidades con + y -", "El total se actualiza al instante", "Envía: el bar lo confirma"}, "point", "left",
                 "Aquí el cliente arma su pedido. "
                         + "Con los botones más y menos ajusta cada cantidad. El total se actualiza al instante, así no hay sorpresas al pagar. "
                         + "Cuando está listo lo envía, y el bar lo recibe tal cual, sin errores de letra."));
-        s.add(scene(cap("mesero-mesas"), "Problema: no saber qué mesa está libre", "El mesero ve todas las mesas de un vistazo",
+        s.add(scene(cap("mesero-mesas"), "Todas las mesas de un vistazo", "El mesero ve todas las mesas de un vistazo",
                 new int[][]{{87, 11}, {18, 23}, {18, 41}},
                 new String[]{"Cuántas mesas hay ocupadas", "Cada mesa muestra su consumo", "Abre una mesa libre con +"}, "point", "right",
                 "En su pantalla el mesero ve todas las mesas. "
                         + "Arriba, cuántas están ocupadas. En cada mesa, su consumo actual. Y si llega un cliente, abre una mesa libre con el botón más."));
-        s.add(scene(cap("mesero-cuenta"), "Problema: la cuenta que no cuadra", "Rondas, pagos y lo que falta por cobrar",
+        s.add(scene(cap("mesero-cuenta"), "La cuenta siempre clara", "Rondas, pagos y lo que falta por cobrar",
                 new int[][]{{50, 19}, {77, 43}, {50, 95}},
                 new String[]{"Consumo, pagado y por cobrar", "Cobra cada ronda entregada", "Suma pedidos o cobra la mesa"}, "celebrate", "left",
                 "Al abrir una mesa ves tres datos claros: lo consumido, lo ya pagado y lo que falta por cobrar. "
                         + "Cada ronda se cobra cuando se entrega, y abajo puedes sumar más pedidos o cobrar la mesa completa."));
-        s.add(scene(cap("admin-resumen"), "Problema: no saber cómo va el bar", "Tu panel de dueño, de un vistazo",
+        s.add(scene(cap("admin-resumen"), "Tu bar de un vistazo", "Tu panel de dueño, de un vistazo",
                 new int[][]{{25, 20}, {50, 33}, {50, 46}},
                 new String[]{"Atiende las mesas desde aquí", "Mesas abiertas y pedidos pendientes", "Efectivo esperado en caja"}, "wave", "right",
                 "En el resumen ves, en una sola pantalla, "
                         + "cuántas mesas están abiertas, cuántos pedidos esperan y cuánto efectivo debería haber en la caja. Y si el bar es pequeño, desde aquí mismo puedes atender las mesas."));
-        s.add(scene(cap("admin-carta"), "Problema: cambiar precios es un lío", "Edita tu carta en segundos",
+        s.add(scene(cap("admin-carta"), "Tu carta en segundos", "Edita tu carta en segundos",
                 new int[][]{{55, 25}, {50, 36}, {50, 78}},
                 new String[]{"Agrega productos y categorías", "Margen promedio de tu carta", "Precio y existencias por producto"}, "point", "left",
                 "En la sección de carta agregas productos y categorías cuando quieras. "
                         + "Ves el margen promedio de tu carta, y en cada producto, su precio y sus existencias. El cambio le llega al cliente al instante."));
-        s.add(scene(cap("admin-ventas"), "Problema: ¿cuánto gané de verdad?", "Ventas y ganancia calculadas con tu costo",
+        s.add(scene(cap("admin-ventas"), "Tu ganancia real", "Ventas y ganancia calculadas con tu costo",
                 new int[][]{{50, 35}, {25, 59}, {50, 82}},
                 new String[]{"Filtra por hoy, 7 o 30 días", "Ganancia y margen del periodo", "Ventas por día en una gráfica"}, "celebrate", "right",
                 "En ventas eliges el periodo: hoy, siete o treinta días. "
                         + "Brindix descuenta el costo de cada producto y te muestra tu ganancia y tu margen reales. Abajo, una gráfica con las ventas de cada día."));
-        s.add(scene(cap("admin-mesas-qr"), "Solución: un QR para cada mesa", "Imprímelos y listo",
+        s.add(scene(cap("admin-mesas-qr"), "Un QR para cada mesa", "Imprímelos y listo",
                 new int[][]{{25, 22}, {25, 37}, {75, 40}},
                 new String[]{"Imprime todos los QR de una vez", "El cliente escanea y ve la carta", "Genera un código nuevo si lo necesitas"}, "wave", "left",
                 "Y para empezar solo necesitas esto: un código QR por cada mesa. Los imprimes todos de una vez, el cliente escanea y ve la carta. "
                         + "Si un código se daña o se pierde, generas uno nuevo desde aquí en un momento."));
-        // el problema lo plantea la voz de hombre; la copa (mujer) explica la solución en "say"
-        String[] problem = {"El cliente se sienta y espera a que alguien le traiga la carta.", "Los pedidos anotados a mano se pierden o se entienden mal.",
-                "El mesero no sabe qué mesas están libres ni cuánto consume cada una.", "La cuenta de la mesa nunca cuadra.",
-                "El dueño no sabe cómo va el bar mientras está ocupado.", "Cambiar un precio implica reimprimir las cartas.",
-                "Vender mucho no es lo mismo que ganar mucho.", "Para empezar solo necesitas un código QR por cada mesa."};
-        for (int i = 0; i < problem.length; i++) {
-            ((ObjectNode) s.get(i)).put("problem", problem[i]);
-            ((ObjectNode) s.get(i)).put("problemImage", "proyectos/brindix/problemas/p" + i + ".jpg");
-        }
+        // el video abre con el problema, narrado solo por la voz de hombre (sin la copa); luego la copa explica la solución
+        String[][] prob = {{"0", "El cliente espera la carta", "Cuando el cliente se sienta, espera a que alguien le traiga la carta."},
+                {"1", "Pedidos que se pierden", "Los pedidos anotados a mano se pierden o se entienden mal."},
+                {"3", "La cuenta que no cuadra", "Al final, la cuenta de la mesa nunca cuadra."},
+                {"6", "¿Cuánto gané de verdad?", "Y vender mucho no es lo mismo que ganar mucho."}};
+        for (int k = prob.length - 1; k >= 0; k--) s.insert(0, problemScene(prob[k][0], prob[k][1], prob[k][2]));
         t.putObject("outro").put("title", "Lleva tu bar al siguiente nivel").put("cta", "Contáctanos · brindix.cania.app")
                 .put("say", "Eso es Brindix: la carta, los pedidos, la cuenta y tus ganancias en un solo lugar. Contáctanos y te ayudamos a empezar. Visita brindix punto cania punto app.")
                 .put("seconds", 6);
@@ -243,20 +251,21 @@ public final class VideoSpecValidator {
         ArrayNode all = (ArrayNode) t.get("scenes");
         ArrayNode keep = MAPPER.createArrayNode();
         String[] say = {
-            "Con Brindix escanean el QR de la mesa, ven la carta en su celular y envían su pedido sin descargar nada.",
+            "Con Brindix cada cliente ve la carta en su celular y envía su pedido sin descargar nada.",
             "Aquí ves lo consumido, lo pagado y lo que falta por cobrar, ronda por ronda.",
             "Brindix descuenta el costo de cada producto y te muestra tu ganancia real."};
-        int[] idx = {0, 3, 6};
+        int[] prob = {0, 2, 3};   // problemas: carta, cuenta, ganancia
+        int[] idx = {4, 7, 10};   // soluciones correspondientes (después de las 4 de problema)
+        for (int p : prob) keep.add(all.get(p).deepCopy());
         for (int i = 0; i < idx.length; i++) {
             ObjectNode sc = ((ObjectNode) all.get(idx[i])).deepCopy();
             sc.put("say", say[i]);
-            sc.put("problem", new String[]{"¿Tus clientes esperan la carta y los pedidos se pierden?", "¿La cuenta de la mesa nunca cuadra?", "¿Vendes mucho pero no sabes cuánto ganas?"}[i]);
             sc.remove("seconds");
             keep.add(sc);
         }
         t.set("scenes", keep);
         ObjectNode intro = (ObjectNode) t.get("intro");
-        intro.put("say", "Hola, soy la copa de Brindix. Te muestro cómo dejar de perder pedidos y cuentas en tu bar.").put("seconds", 4);
+        intro.put("say", "¿Tu bar pierde pedidos y la cuenta no cuadra?").put("seconds", 3);
         ObjectNode outro = (ObjectNode) t.get("outro");
         outro.put("say", "Contáctanos y te ayudamos a empezar. Visita brindix punto cania punto app.").put("seconds", 4);
         t.put("guide", false);

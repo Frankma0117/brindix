@@ -24,7 +24,7 @@ def build(spec: dict, images: dict[str, str]) -> bytes:
     brand = spec.get("brand") or {}
     c1, c2, c3 = brand.get("from", "#ffb238"), brand.get("mid", "#ff7a45"), brand.get("to", "#ff4f8b")
     intro, outro = spec.get("intro") or {}, spec.get("outro") or {}
-    pages = [_page(i, sc, images.get(sc.get("image"))) for i, sc in enumerate(spec.get("scenes") or [], 1)]
+    pages = [_page(i, sc, images.get(sc.get("image"))) for i, sc in enumerate([x for x in (spec.get("scenes") or []) if not x.get("narrator")], 1)]
     doc = f"""<!doctype html><html lang="es"><meta charset="utf-8"><style>
 @page {{ size: A4; margin: 0 }}
 * {{ box-sizing: border-box; margin: 0 }}

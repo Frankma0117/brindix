@@ -128,17 +128,18 @@ const CalloutBox: React.FC<{p: Placed; n: number; i: number; L: Layout; brand: B
   const ring = interpolate((f - start) % 40, [0, 40], [0, 1]);
   const ringO = interpolate((f - start) % 40, [0, 40], [0.6, 0]);
   const rh = L.phone.h * 0.1;
-  const ex = fromLeft ? L.phone.x + L.phone.w * 0.05 : L.phone.x + L.phone.w * 0.95;
+  const ex = fromLeft ? L.phone.x + L.phone.w * 0.95 : L.phone.x + L.phone.w * 0.05;
+  const HL = '#FFD60A';
   return (
     <>
       <svg width={L.W} height={L.H} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
-        <line x1={bx} y1={by} x2={bx + (ex - bx) * line} y2={by + (ty - by) * line} stroke={brand.accent} strokeWidth={4} strokeLinecap="round" opacity={0.9} />
+        <line x1={bx} y1={by} x2={bx + (ex - bx) * line} y2={by + (ty - by) * line} stroke={HL} strokeWidth={5} strokeLinecap="round" opacity={0.95} />
         {/* recuadro sobre lo que se explica (en vez de un punto) */}
         <rect
           x={L.phone.x + L.phone.w * 0.05} y={ty - rh / 2} width={L.phone.w * 0.9} height={rh} rx={18}
-          fill={`${brand.accent}22`} stroke={brand.accent} strokeWidth={5} opacity={Math.min(1, s)}
+          fill={`${HL}40`} stroke={HL} strokeWidth={7} opacity={Math.min(1, s)}
         />
-        {f > start && <rect x={L.phone.x + L.phone.w * 0.05 - ring * 8} y={ty - rh / 2 - ring * 8} width={L.phone.w * 0.9 + ring * 16} height={rh + ring * 16} rx={22} fill="none" stroke={brand.accent} strokeWidth={3} opacity={ringO} />}
+        {f > start && <rect x={L.phone.x + L.phone.w * 0.05 - ring * 8} y={ty - rh / 2 - ring * 8} width={L.phone.w * 0.9 + ring * 16} height={rh + ring * 16} rx={22} fill="none" stroke={HL} strokeWidth={4} opacity={ringO} />}
       </svg>
       <div
         style={{
@@ -257,7 +258,7 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
           <Mascota kind={brand.mascot} pose={pose} height={L.mascot.h} colors={brand} talking={f > 12 && f < frames - (spec.audio ? 26 : 10)} />
         </div>
       )}
-      {spec.guide && <GuideBar index={index} count={spec.scenes.length} frames={frames} L={L} brand={brand} />}
+      {spec.guide && !scene.narrator && <GuideBar index={index - spec.scenes.filter((x) => x.narrator).length} count={spec.scenes.filter((x) => !x.narrator).length} frames={frames} L={L} brand={brand} />}
     </AbsoluteFill>
   );
 };
@@ -274,7 +275,6 @@ const Intro: React.FC<{spec: VideoSpec; frames: number}> = ({spec, frames}) => {
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: out, fontFamily: font, textAlign: 'center'}}>
       <div style={{transform: `scale(${Math.min(1, s)})`, opacity: Math.min(1, s * 1.5)}}>
-        <Mascota kind={brand.mascot} pose="wave" height={560 * k} colors={brand} talking={!!spec.audio && f > 12 && f < frames - 26} />
       </div>
       <div style={{marginTop: 36 * k, fontWeight: 900, fontSize: 110 * k, color: '#fff', opacity: t, transform: `translateY(${(1 - t) * 30}px)`, padding: '0 60px', lineHeight: 1.05}}>{spec.intro.title}</div>
       {spec.intro.sub && <div style={{fontWeight: 700, fontSize: 46 * k, color: '#cfd8f6', opacity: t, marginTop: 14, padding: '0 60px'}}>{spec.intro.sub}</div>}
