@@ -45,6 +45,11 @@ public class PublisherSync {
         for (PromoVideo v : todo) {
             String url = v.getVideoUrl();
             if (url == null || !url.startsWith("https://")) continue; // en desarrollo los archivos son locales
+            if ("guia".equals(v.getFormat())) { // la guía es un PDF: no va a redes
+                v.setPublisherSent(true);
+                repo.save(v);
+                continue;
+            }
             try {
                 String title = (v.getTitle() == null || v.getTitle().isBlank() ? "Video de Brindix" : v.getTitle()) + formatLabel(v.getFormat());
                 publisher.push(url, title, v.getCaption(), "promo-video-" + v.getId(), v.getPosterUrl());

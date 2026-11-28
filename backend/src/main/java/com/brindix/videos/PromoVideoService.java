@@ -248,6 +248,7 @@ public class PromoVideoService {
         PromoVideo v = callouts(id);
         if (v.getStatus() != PromoVideo.Status.DRAFT) throw ApiException.conflict("Solo se graba la previa desde el borrador.");
         sendRender(v, true);
+        v.setCreatedAt(Instant.now()); // el tope de tiempo cuenta desde cada etapa, no desde que se creó el borrador
         v.setStatus(PromoVideo.Status.PREVIEWING);
         v.setDetail("Grabando versión previa");
         return row(repo.save(v));
@@ -261,6 +262,7 @@ public class PromoVideoService {
         if (jobs >= MAX_ACTIVE_JOBS) throw ApiException.conflict("Ya hay " + MAX_ACTIVE_JOBS + " pedidos en proceso. Espera a que terminen.");
         String voice = blankToNull(v.getVoice());
         String music = blankToNull(v.getMusic());
+        v.setCreatedAt(Instant.now());
         v.setStatus(PromoVideo.Status.RUNNING);
         if (voice == null && music == null) {
             // sin voz ni música: render mudo, y el detalle lo dice
