@@ -84,8 +84,8 @@ interface VenueHit { slug: string; name: string; logoUrl?: string; }
     .err { color: var(--ink-red); font-weight: 600; font-size: 14px; }
     .links { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
     .links a { color: var(--muted); padding: 6px 0; }
-    .wrap { position: relative; }
-    .foot { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 11.5px; }
+    .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .foot { margin-top: 20px; text-align: center; font-size: 11.5px; }
     .foot a { color: var(--faint); opacity: .55; padding: 8px 12px; }
     @media (hover: hover) and (pointer: fine) { .foot a:hover { opacity: 1; } }
   `],
