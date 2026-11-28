@@ -132,6 +132,7 @@ public final class VideoSpecValidator {
             putSay(o, s, "escena " + n);
             String problem = text(s.path("problem"), 160, "El problema de la escena " + n, false);
             if (!problem.isEmpty()) o.put("problem", problem);
+            if (!s.path("problemImage").asText("").isBlank()) o.put("problemImage", asset(s.path("problemImage"), "La imagen del problema de la escena " + n));
             putNum(o, "seconds", num(s.path("seconds"), 1.5, 15, "Los segundos de la escena " + n));
         }
 
@@ -226,7 +227,10 @@ public final class VideoSpecValidator {
                 "El mesero no sabe qué mesas están libres ni cuánto consume cada una.", "La cuenta de la mesa nunca cuadra.",
                 "El dueño no sabe cómo va el bar mientras está ocupado.", "Cambiar un precio implica reimprimir las cartas.",
                 "Vender mucho no es lo mismo que ganar mucho.", "Para empezar solo necesitas un código QR por cada mesa."};
-        for (int i = 0; i < problem.length; i++) ((ObjectNode) s.get(i)).put("problem", problem[i]);
+        for (int i = 0; i < problem.length; i++) {
+            ((ObjectNode) s.get(i)).put("problem", problem[i]);
+            ((ObjectNode) s.get(i)).put("problemImage", "proyectos/brindix/problemas/p" + i + ".jpg");
+        }
         t.putObject("outro").put("title", "Lleva tu bar al siguiente nivel").put("cta", "Contáctanos · brindix.cania.app")
                 .put("say", "Eso es Brindix: la carta, los pedidos, la cuenta y tus ganancias en un solo lugar. Contáctanos y te ayudamos a empezar. Visita brindix punto cania punto app.")
                 .put("seconds", 6);

@@ -22,6 +22,8 @@ export interface Scene {
   say?: string;
   /** El problema, en una frase (lo narra la voz de hombre); se muestra en el recuadro. */
   problem?: string;
+  /** Imagen del problema (bajo public/): se ve mientras la voz de hombre lo cuenta y luego pasa a la captura. */
+  problemImage?: string;
 }
 
 export interface Brand {

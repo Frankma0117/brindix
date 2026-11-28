@@ -223,6 +223,8 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
   const placed = place(scene.callouts ?? [], L);
   const mIn = spring({frame: f - 10, fps, config: {damping: 14}});
   const t = L.title;
+  // lo que dura el problema hablado (~14 letras por segundo + entrada y pausa de la voz)
+  const pf = scene.problemImage && scene.problem ? Math.min(Math.round(frames * 0.6), Math.round((0.35 + scene.problem.length / 14 + 0.3) * fps)) : 0;
   return (
     <AbsoluteFill style={{opacity: fade}}>
       <div style={{position: 'absolute', left: t.x, top: t.y, width: t.w, boxSizing: 'border-box', padding: '0 60px', textAlign: t.align, fontFamily: font, opacity: tx, transform: `translateY(${(1 - tx) * 22}px)`}}>
@@ -237,6 +239,12 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
         }}
       >
         <Img src={staticFile(scene.image)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top'}} />
+        {scene.problemImage && pf > 0 && (
+          <Img
+            src={staticFile(scene.problemImage)}
+            style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: interpolate(f, [pf - 12, pf], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), transform: `scale(${1 + 0.06 * Math.min(1, f / pf)})`}}
+          />
+        )}
       </div>
       {placed.map((p, i) => (
         <CalloutBox key={i} p={p} n={placed.length} i={i} L={L} brand={brand} frames={frames} />
