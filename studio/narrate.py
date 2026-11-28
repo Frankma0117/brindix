@@ -61,7 +61,7 @@ def blocks(spec: dict) -> list[dict]:
     for s in spec.get("scenes") or []:
         n = len(s.get("callouts") or [])
         out.append({"kind": "scene", "text": (s.get("say") or "").strip() or default_scene_text(s),
-                    "copa": (s.get("copa") or "").strip(),
+                    "problem": (s.get("problem") or "").strip(),
                     "base": float(s.get("seconds") or max(5, 2.6 + 1.2 * n))})
     out.append({"kind": "outro", "text": (outro.get("say") or "").strip() or _join([outro.get("title", ""), outro.get("cta", "")]),
                 "base": float(outro.get("seconds") or 4)})
@@ -151,7 +151,7 @@ def narrate(spec: dict, voice_key: str | None, music_key: str | None) -> tuple[d
         copa_voice = {"key": "copa", "fal": COPA_VOICE}
         if use_voice:
             for i, b in enumerate(items):
-                if not b["text"] and not b.get("copa"):
+                if not b["text"] and not b.get("problem"):
                     continue
                 parts: list[tuple[str, float]] = []
                 t = 0.0
@@ -159,7 +159,8 @@ def narrate(spec: dict, voice_key: str | None, music_key: str | None) -> tuple[d
                 if voice.get("fal") and b["kind"] != "scene":
                     segs = [(b["text"], copa_voice)]
                 else:
-                    segs = ([(b["copa"], copa_voice)] if b.get("copa") and voice.get("fal") else []) + ([(b["text"], voice)] if b["text"] else [])
+                    # escena: primero la voz elegida plantea el problema, luego la copa explica la solución
+                    segs = ([(b["problem"], voice)] if b.get("problem") else []) + ([(b["text"], copa_voice if voice.get("fal") else voice)] if b["text"] else [])
                 for j, (txt, vv) in enumerate(segs):
                     path = os.path.join(work, f"voz-{i}-{j}.mp3")
                     _voice(txt, vv, path)
