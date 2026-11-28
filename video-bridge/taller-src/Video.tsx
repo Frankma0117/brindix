@@ -124,16 +124,21 @@ const CalloutBox: React.FC<{p: Placed; n: number; i: number; L: Layout; brand: B
   const fromLeft = L.col.attach === 'left';
   const bx = fromLeft ? L.col.x : L.col.x + L.col.w;
   const by = p.y + p.h / 2;
-  const tx = L.phone.x + (p.c.x / 100) * L.phone.w;
   const ty = L.phone.y + (p.c.y / 100) * L.phone.h;
-  const ring = interpolate((f - start) % 40, [0, 40], [0.4, 1.6]);
-  const ringO = interpolate((f - start) % 40, [0, 40], [0.7, 0]);
+  const ring = interpolate((f - start) % 40, [0, 40], [0, 1]);
+  const ringO = interpolate((f - start) % 40, [0, 40], [0.6, 0]);
+  const rh = L.phone.h * 0.1;
+  const ex = fromLeft ? L.phone.x + L.phone.w * 0.05 : L.phone.x + L.phone.w * 0.95;
   return (
     <>
       <svg width={L.W} height={L.H} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
-        <line x1={bx} y1={by} x2={bx + (tx - bx) * line} y2={by + (ty - by) * line} stroke={brand.accent} strokeWidth={4} strokeLinecap="round" opacity={0.9} />
-        <circle cx={tx} cy={ty} r={11 * Math.min(1, s)} fill={brand.accent} stroke="#fff" strokeWidth={3} />
-        {f > start && <circle cx={tx} cy={ty} r={26 * ring} fill="none" stroke={brand.accent} strokeWidth={3} opacity={ringO} />}
+        <line x1={bx} y1={by} x2={bx + (ex - bx) * line} y2={by + (ty - by) * line} stroke={brand.accent} strokeWidth={4} strokeLinecap="round" opacity={0.9} />
+        {/* recuadro sobre lo que se explica (en vez de un punto) */}
+        <rect
+          x={L.phone.x + L.phone.w * 0.05} y={ty - rh / 2} width={L.phone.w * 0.9} height={rh} rx={18}
+          fill={`${brand.accent}22`} stroke={brand.accent} strokeWidth={5} opacity={Math.min(1, s)}
+        />
+        {f > start && <rect x={L.phone.x + L.phone.w * 0.05 - ring * 8} y={ty - rh / 2 - ring * 8} width={L.phone.w * 0.9 + ring * 16} height={rh + ring * 16} rx={22} fill="none" stroke={brand.accent} strokeWidth={3} opacity={ringO} />}
       </svg>
       <div
         style={{
@@ -236,7 +241,7 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
       {placed.map((p, i) => (
         <CalloutBox key={i} p={p} n={placed.length} i={i} L={L} brand={brand} frames={frames} />
       ))}
-      <Resumen text={(scene.say ?? '').trim()} L={L} brand={brand} />
+      <Resumen text={(scene.copa ?? '').trim()} L={L} brand={brand} />
       {pose !== 'none' && (
         <div style={{position: 'absolute', left: L.mascot.x, top: L.mascot.y, transform: `translateY(${(1 - Math.min(1, mIn)) * 160}px) scaleX(${mirror ? -1 : 1})`, opacity: Math.min(1, mIn * 1.5)}}>
           <Mascota kind={brand.mascot} pose={pose} height={L.mascot.h} colors={brand} talking={f > 12 && f < frames - (spec.audio ? 26 : 10)} />

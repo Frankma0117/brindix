@@ -130,6 +130,8 @@ public final class VideoSpecValidator {
             om.put("pose", POSES.contains(pose) ? pose : "none");
             om.put("side", "left".equals(s.path("mascot").path("side").asText("")) ? "left" : "right");
             putSay(o, s, "escena " + n);
+            String copa = text(s.path("copa"), 120, "Lo que dice la copa en la escena " + n, false);
+            if (!copa.isEmpty()) o.put("copa", copa);
             putNum(o, "seconds", num(s.path("seconds"), 1.5, 15, "Los segundos de la escena " + n));
         }
 
@@ -219,6 +221,11 @@ public final class VideoSpecValidator {
                 new String[]{"Imprime todos los QR de una vez", "El cliente escanea y ve la carta", "Genera un código nuevo si lo necesitas"}, "wave", "left",
                 "Y para empezar solo necesitas esto: un código QR por cada mesa. Los imprimes todos de una vez, el cliente escanea y ve la carta. "
                         + "Si un código se daña o se pierde, generas uno nuevo desde aquí en un momento."));
+        // lo que dice la copa en cada escena (voz de mujer, frase corta); el resto lo narra la voz de hombre
+        String[] copa = {"¡Mira! Así abre la carta tu cliente.", "Aquí el cliente arma su pedido.", "¡Qué fácil es ver todas las mesas!",
+                "¡Aquí la cuenta sí cuadra!", "Este es tu panel de dueño.", "Cambiar un precio toma segundos.",
+                "¡Aquí ves cuánto ganas de verdad!", "¡Y empezar es muy fácil!"};
+        for (int i = 0; i < copa.length; i++) ((ObjectNode) s.get(i)).put("copa", copa[i]);
         t.putObject("outro").put("title", "Lleva tu bar al siguiente nivel").put("cta", "Pruébalo en tu bar")
                 .put("say", "Eso es Brindix: la carta, los pedidos, la cuenta y tus ganancias en un solo lugar, desde el celular. Pruébalo en tu bar y cuéntanos cómo te va.")
                 .put("seconds", 6);
@@ -238,6 +245,7 @@ public final class VideoSpecValidator {
         for (int i = 0; i < idx.length; i++) {
             ObjectNode sc = ((ObjectNode) all.get(idx[i])).deepCopy();
             sc.put("say", say[i]);
+            sc.put("copa", new String[]{"¡Adiós a la carta que nunca llega!", "¡Por fin la cuenta cuadra!", "¡Aquí ves tu ganancia real!"}[i]);
             sc.remove("seconds");
             keep.add(sc);
         }

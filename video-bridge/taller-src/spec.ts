@@ -20,6 +20,8 @@ export interface Scene {
   seconds?: number;
   /** Lo que dice la mascota (solo lo usa el estudio de audio; el taller no lo lee). */
   say?: string;
+  /** Frase corta de la copa (voz de mujer); se muestra en el recuadro junto a ella. */
+  copa?: string;
 }
 
 export interface Brand {

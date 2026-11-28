@@ -61,6 +61,7 @@ def blocks(spec: dict) -> list[dict]:
     for s in spec.get("scenes") or []:
         n = len(s.get("callouts") or [])
         out.append({"kind": "scene", "text": (s.get("say") or "").strip() or default_scene_text(s),
+                    "copa": (s.get("copa") or "").strip(),
                     "base": float(s.get("seconds") or max(5, 2.6 + 1.2 * n))})
     out.append({"kind": "outro", "text": (outro.get("say") or "").strip() or _join([outro.get("title", ""), outro.get("cta", "")]),
                 "base": float(outro.get("seconds") or 4)})
@@ -145,15 +146,26 @@ def narrate(spec: dict, voice_key: str | None, music_key: str | None) -> tuple[d
     work = tempfile.mkdtemp(prefix="narrate-")
     try:
         items = blocks(spec)
-        voices: list[tuple[str, float] | None] = [None] * len(items)
+        # por bloque: lista de (ruta, desfase dentro del bloque en segundos) y duración total del habla
+        voices: list[tuple[list[tuple[str, float]], float] | None] = [None] * len(items)
+        copa_voice = {"key": "copa", "fal": COPA_VOICE}
         if use_voice:
             for i, b in enumerate(items):
-                if not b["text"]:
+                if not b["text"] and not b.get("copa"):
                     continue
-                path = os.path.join(work, f"voz-{i}.mp3")
-                # la copa (intro y cierre) habla con su propia voz cuando la narración es de fal
-                _voice(b["text"], {"key": "copa", "fal": COPA_VOICE} if voice.get("fal") and b["kind"] != "scene" else voice, path)
-                voices[i] = (path, media.duration(path))
+                parts: list[tuple[str, float]] = []
+                t = 0.0
+                # la copa (mujer) habla en intro, cierre y la frase corta de cada escena; el resto lo narra la voz elegida (hombre)
+                if voice.get("fal") and b["kind"] != "scene":
+                    segs = [(b["text"], copa_voice)]
+                else:
+                    segs = ([(b["copa"], copa_voice)] if b.get("copa") and voice.get("fal") else []) + ([(b["text"], voice)] if b["text"] else [])
+                for j, (txt, vv) in enumerate(segs):
+                    path = os.path.join(work, f"voz-{i}-{j}.mp3")
+                    _voice(txt, vv, path)
+                    parts.append((path, t))
+                    t += media.duration(path) + (0.3 if j < len(segs) - 1 else 0)
+                voices[i] = (parts, t)
         # segundos finales: lo que ya tenía el bloque, o lo que pida la voz (+0.8 s)
         secs = [max(b["base"], (v[1] + VOICE_OFFSET + VOICE_TAIL) if v else 0) for b, v in zip(items, voices)]
         frs = [_frames(s) for s in secs]
@@ -161,7 +173,8 @@ def narrate(spec: dict, voice_key: str | None, music_key: str | None) -> tuple[d
         clips, at = [], 0
         for v, f in zip(voices, frs):
             if v:
-                clips.append((v[0], at / TFPS + VOICE_OFFSET))
+                for path, off in v[0]:
+                    clips.append((path, at / TFPS + VOICE_OFFSET + off))
             at += f
         total = at / TFPS
         music_path = None
