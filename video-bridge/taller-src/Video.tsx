@@ -14,6 +14,7 @@ interface Layout {
   phone: {x: number; y: number; w: number; h: number};
   col: {x: number; w: number; attach: 'left' | 'right'; minY: number; maxY: number};
   mascot: {x: number; y: number; h: number};
+  cap?: {x: number; y: number; w: number; h: number};
   fs: number;
 }
 
@@ -28,6 +29,7 @@ function layoutFor(format: VideoSpec['format'], mirror: boolean, mascotKind: str
       phone: {x: 50, y: 470, w: ph * PHONE_RATIO, h: ph},
       col: {x: 625, w: 410, attach: 'left', minY: 480, maxY: 1390},
       mascot: {x: 650, y: 1450, h: 400},
+      cap: {x: 50, y: 1664, w: Math.round(ph * PHONE_RATIO), h: 236},
       fs: 34,
     };
   } else if (format === '16x9') {
@@ -37,7 +39,8 @@ function layoutFor(format: VideoSpec['format'], mirror: boolean, mascotKind: str
       title: {x: 90, y: 120, w: 740, align: 'left', size: 72, subSize: 38},
       phone: {x: 1330, y: 50, w: ph * PHONE_RATIO, h: ph},
       col: {x: 870, w: 380, attach: 'right', minY: 80, maxY: 940},
-      mascot: {x: 160, y: 470, h: 560},
+      mascot: {x: 220, y: 650, h: 400},
+      cap: {x: 90, y: 440, w: 740, h: 190},
       fs: 30,
     };
   } else {
@@ -57,6 +60,7 @@ function layoutFor(format: VideoSpec['format'], mirror: boolean, mascotKind: str
     L.col.x = flip(L.col.x, L.col.w);
     L.col.attach = L.col.attach === 'left' ? 'right' : 'left';
     L.mascot.x = flip(L.mascot.x, mascotWidth(mascotKind, L.mascot.h));
+    if (L.cap) L.cap.x = flip(L.cap.x, L.cap.w);
     if (L.title.align === 'left') L.title.x = flip(L.title.x, L.title.w);
   }
   return L;
@@ -149,6 +153,30 @@ const CalloutBox: React.FC<{p: Placed; n: number; i: number; L: Layout; brand: B
   );
 };
 
+/** Recuadro con todo lo que dice la escena (lo mismo que se narra), para leerlo mientras se escucha. */
+const Resumen: React.FC<{text: string; L: Layout; brand: Brand}> = ({text, L, brand}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const c = L.cap;
+  if (!c || !text) return null;
+  const s = spring({frame: f - 8, fps, config: {damping: 16, stiffness: 120}});
+  // letra más chica mientras más texto, para que siempre quepa
+  let fs = L.fs - 4;
+  while (fs > 18 && Math.ceil(text.length / Math.max(8, Math.floor((c.w - 56) / (fs * 0.52)))) * fs * 1.3 > c.h - 36) fs -= 1;
+  return (
+    <div
+      style={{
+        position: 'absolute', left: c.x, top: c.y, width: c.w, height: c.h, boxSizing: 'border-box', padding: '16px 24px',
+        borderRadius: 26, background: 'rgba(255,255,255,.96)', border: `3px solid ${brand.accent}`, boxShadow: '0 14px 40px rgba(0,0,0,.35)',
+        fontFamily: font, fontWeight: 700, fontSize: fs, lineHeight: 1.3, color: '#121735', overflow: 'hidden',
+        display: 'flex', alignItems: 'center', opacity: Math.min(1, s * 1.3), transform: `translateY(${(1 - Math.min(1, s)) * 30}px)`,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
 const GuideBar: React.FC<{index: number; count: number; frames: number; L: Layout; brand: Brand}> = ({index, count, frames, L, brand}) => {
   const f = useCurrentFrame();
   const k = L.W > L.H ? 0.85 : L.H === L.W ? 0.8 : 1;
@@ -208,6 +236,7 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
       {placed.map((p, i) => (
         <CalloutBox key={i} p={p} n={placed.length} i={i} L={L} brand={brand} frames={frames} />
       ))}
+      <Resumen text={(scene.say ?? '').trim()} L={L} brand={brand} />
       {pose !== 'none' && (
         <div style={{position: 'absolute', left: L.mascot.x, top: L.mascot.y, transform: `translateY(${(1 - Math.min(1, mIn)) * 160}px) scaleX(${mirror ? -1 : 1})`, opacity: Math.min(1, mIn * 1.5)}}>
           <Mascota kind={brand.mascot} pose={pose} height={L.mascot.h} colors={brand} talking={f > 12 && f < frames - (spec.audio ? 26 : 10)} />
@@ -229,7 +258,9 @@ const Intro: React.FC<{spec: VideoSpec; frames: number}> = ({spec, frames}) => {
   const k = wide ? 0.7 : 1;
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: out, fontFamily: font, textAlign: 'center'}}>
-      <Img src={staticFile(brand.logo)} style={{width: 340 * k, height: 340 * k, transform: `scale(${s})`, filter: `drop-shadow(0 0 60px ${brand.accent}66)`}} />
+      <div style={{transform: `scale(${Math.min(1, s)})`, opacity: Math.min(1, s * 1.5)}}>
+        <Mascota kind={brand.mascot} pose="wave" height={560 * k} colors={brand} talking={!!spec.audio && f > 12 && f < frames - 26} />
+      </div>
       <div style={{marginTop: 36 * k, fontWeight: 900, fontSize: 110 * k, color: '#fff', opacity: t, transform: `translateY(${(1 - t) * 30}px)`, padding: '0 60px', lineHeight: 1.05}}>{spec.intro.title}</div>
       {spec.intro.sub && <div style={{fontWeight: 700, fontSize: 46 * k, color: '#cfd8f6', opacity: t, marginTop: 14, padding: '0 60px'}}>{spec.intro.sub}</div>}
     </AbsoluteFill>
