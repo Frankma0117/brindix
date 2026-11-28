@@ -246,9 +246,11 @@ const SceneView: React.FC<{scene: Scene; spec: VideoSpec; frames: number; index:
           />
         )}
       </div>
-      {placed.map((p, i) => (
-        <CalloutBox key={i} p={p} n={placed.length} i={i} L={L} brand={brand} frames={frames} />
-      ))}
+      <Sequence from={pf} layout="none">
+        {placed.map((p, i) => (
+          <CalloutBox key={i} p={p} n={placed.length} i={i} L={L} brand={brand} frames={frames - pf} />
+        ))}
+      </Sequence>
       <Resumen text={(scene.problem ?? '').trim()} L={L} brand={brand} />
       {pose !== 'none' && (
         <div style={{position: 'absolute', left: L.mascot.x, top: L.mascot.y, transform: `translateY(${(1 - Math.min(1, mIn)) * 160}px) scaleX(${mirror ? -1 : 1})`, opacity: Math.min(1, mIn * 1.5)}}>
